@@ -52,7 +52,7 @@ progress{width:100%;accent-color:var(--gold)}
     <div class="tag">
       <p id="wish"></p>
       <p>With all my love ❤️</p>
-      <button id="again" type="button">Let someone else open it</button>
+      
     </div>
   </section>
 </main>
@@ -93,7 +93,7 @@ $('form').onsubmit=e=>{
     }
   },90);
 };
-$('again').onclick=()=>{$('form').reset();clearPic();$('bar').value=0;show('ask');$('name').focus()};
+
 
 const c=$('snow'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let flakes=[];
