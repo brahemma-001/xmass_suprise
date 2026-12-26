@@ -89,11 +89,38 @@ $('form').onsubmit=e=>{
       clearInterval(t);document.body.classList.remove('busy');busy=false;
       $('hello').textContent=`Merry Christmas, ${n}! 🎄`;
       $('wish').textContent=wishes[Math.floor(Math.random()*wishes.length)](n);
-      show('done');burst();
+      show('done');burst();save(n);
     }
   },90);
 };
 
+
+const KEY='xmas-greeting';
+function save(n){
+  let photo='';
+  const img=$('pic');
+  try{
+    if(!img.hidden&&img.naturalWidth){
+      const k=Math.min(1,800/Math.max(img.naturalWidth,img.naturalHeight)),s=document.createElement('canvas');
+      s.width=Math.round(img.naturalWidth*k);s.height=Math.round(img.naturalHeight*k);
+      s.getContext('2d').drawImage(img,0,0,s.width,s.height);
+      photo=s.toDataURL('image/jpeg',.85);
+    }
+  }catch(e){}
+  try{sessionStorage.setItem(KEY,JSON.stringify({n,photo}))}catch(e){}
+}
+try{
+  const nav=performance.getEntriesByType('navigation')[0];
+  if(nav&&(nav.type==='reload'||nav.type==='back_forward')){
+    const d=JSON.parse(sessionStorage.getItem(KEY));
+    if(d){
+      $('hello').textContent=`Merry Christmas, ${d.n}! 🎄`;
+      $('wish').textContent=wishes[0](d.n);
+      if(d.photo){$('pic').src=d.photo;$('pic').hidden=false}
+      show('done');
+    }
+  }else sessionStorage.removeItem(KEY);
+}catch(e){}
 
 const c=$('snow'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let flakes=[];
