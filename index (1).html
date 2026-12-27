@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Christmas surprise for you</title>
+<meta name="claude:search" content="A Christmas greeting surprise. You type your name, watch a short festive loading sequence, then get a personal Merry Christmas message with falling snow.">
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#102a43;--tag:#fffaf0;--ink:#1d2b36;--red:#c1272d;--gold:#ffcf56;--snow:#f4f8fb}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0,#1f5673,var(--bg) 70%);color:var(--snow);font:18px/1.6 Nunito,system-ui,sans-serif;display:flex;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{margin:auto;padding:24px;width:min(100%,460px);position:relative}
+h1{font:400 clamp(2.1rem,9vw,3rem)/1.35 Pacifico,cursive;margin:0 0 12px;overflow-wrap:anywhere}
+.tag{background:var(--tag);color:var(--ink);border-radius:18px;padding:28px 22px;margin-top:20px;border-top:8px solid var(--red)}
+input,button{font:inherit;width:100%;padding:13px;border-radius:10px}
+input{border:2px solid #9bb0bf;margin:8px 0 12px;text-align:center;background:#fff;color:var(--ink)}
+button{border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gift{font-size:5rem;line-height:1.2}
+.busy .gift{animation:shake .5s infinite}
+@keyframes shake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.busy .gift{animation:none}}
+progress{width:100%;accent-color:var(--gold)}
+#pic{display:block;width:min(100%,280px);max-height:320px;object-fit:cover;margin:0 auto 14px;border-radius:16px;border:6px solid var(--tag)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+  <div class="gift" aria-hidden="true">🎁</div>
+  <section id="ask">
+    <h1>Shh... don’t peek until you type your name!</h1>
+    <form class="tag" id="form">
+      <label for="name">What’s your name?</label>
+      <input id="name" maxlength="40" autocomplete="given-name" required>
+      <label for="photo">Add your photo (optional)</label>
+      <input id="photo" type="file" accept="image/*">
+      <button>Open my surprise</button>
+    </form>
+  </section>
+  <section id="wait" hidden>
+    <p id="step" aria-live="polite"></p>
+    <progress id="bar" max="100" value="0"></progress>
+  </section>
+  <section id="done" hidden aria-live="polite">
+    <img id="pic" alt="Your photo" hidden>
+    <h1 id="hello"></h1>
+    <div class="tag">
+      <p id="wish"></p>
+      <p>With all my love ❤️</p>
+      <button id="again" type="button">Let someone else open it</button>
+    </div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const show=id=>['ask','wait','done'].forEach(s=>$(s).hidden=s!==id);
+const wishes=[
+ n=>`${n}, wishing you a season filled with warmth, joy, and peace. May your home be full of laughter and your heart full of love this Christmas. Merry Christmas and a wonderful New Year ahead.`
+];
+let busy=false;
+let reader;
+const clearPic=()=>{if(reader)reader.onload=null;$('pic').hidden=true;$('pic').removeAttribute('src')};
+$('pic').onerror=clearPic;
+$('photo').onchange=()=>{
+  clearPic();
+  const f=$('photo').files[0];
+  if(!f)return;
+  reader=new FileReader();
+  reader.onload=()=>{$('pic').src=reader.result;$('pic').hidden=false};
+  reader.readAsDataURL(f);
+};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const n=$('name').value.trim();
+  if(!n||busy)return;
+  busy=true;show('wait');document.body.classList.add('busy');
+  const steps=[`Finding ${n} on the nice list…`,'Wrapping your hugs…','Adding a sprinkle of love…','Almost ready…'];
+  let p=0;
+  const t=setInterval(()=>{
+    p+=2;$('bar').value=p;
+    const s=steps[Math.min(3,Math.floor(p/25))];
+    if($('step').textContent!==s)$('step').textContent=s;
+    if(p>=100){
+      clearInterval(t);document.body.classList.remove('busy');busy=false;
+      $('hello').textContent=`Merry Christmas, ${n}! 🎄`;
+      $('wish').textContent=wishes[Math.floor(Math.random()*wishes.length)](n);
+      show('done');burst();
+    }
+  },90);
+};
+$('again').onclick=()=>{$('form').reset();clearPic();$('bar').value=0;show('ask');$('name').focus()};
+
+const c=$('snow'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let flakes=[];
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();onresize=size;
+const flake=(y,color)=>({x:Math.random()*c.width,y,r:1+Math.random()*3,v:.4+Math.random(),color});
+for(let i=0;i<90;i++)flakes.push(flake(Math.random()*c.height,'#fff'));
+function burst(){if(still)return;for(let i=0;i<120;i++){const f=flake(-Math.random()*c.height/2,['#ffcf56','#ff6b6b','#7bd389'][i%3]);f.v+=2;f.once=true;flakes.push(f)}}
+function draw(){
+  x.clearRect(0,0,c.width,c.height);
+  flakes=flakes.filter(f=>!(f.once&&f.y>c.height));
+  for(const f of flakes){f.y+=f.v;if(f.y>c.height)f.y=-5;x.fillStyle=f.color;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}
+  if(!still)requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
